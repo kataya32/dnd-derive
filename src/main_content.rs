@@ -1,15 +1,16 @@
 use crate::app_routes::AppRoute;
 use crate::character::{CharacterCreationState, CharacterId, CharacterStore};
-use gpui::{
+use gpui_kit::{
     App, Context, Div, Entity, EventEmitter, InteractiveElement, IntoElement, ParentElement,
-    Render, SharedString, StatefulInteractiveElement, Styled, Subscription, Window, div, px,
-};
-use gpui_component::avatar::Avatar;
-use gpui_component::group_box::{GroupBox, GroupBoxVariants as _};
-use gpui_component::{
-    ActiveTheme, Icon, IconName, Sizable, StyledExt,
-    button::{Button, ButtonVariants},
-    h_flex, v_flex,
+    Render, SharedString, StatefulInteractiveElement, Styled, Subscription, Window,
+    component::{
+        ActiveTheme, Icon, IconName, Sizable, StyledExt,
+        avatar::Avatar,
+        button::{Button, ButtonVariants},
+        group_box::{GroupBox, GroupBoxVariants as _},
+        h_flex, v_flex,
+    },
+    div, px,
 };
 
 pub enum MainContentEvent {

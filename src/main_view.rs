@@ -1,16 +1,22 @@
 use crate::app_routes::AppRoute;
 use crate::character::CharacterStore;
 use crate::main_content::{MainContent, MainContentEvent};
-use gpui::{
+use gpui_kit::{
     Context, Entity, IntoElement, ParentElement, Render, SharedString, Styled, Subscription,
-    Window, div, prelude::FluentBuilder,
+    Window,
+    component::{
+        ActiveTheme, IconName, Theme, TitleBar,
+        avatar::Avatar,
+        button::Button,
+        h_flex,
+        sidebar::{
+            Sidebar, SidebarFooter, SidebarGroup, SidebarHeader, SidebarMenu, SidebarMenuItem,
+        },
+        v_flex,
+    },
+    div,
+    prelude::FluentBuilder,
 };
-
-use gpui_component::avatar::Avatar;
-use gpui_component::sidebar::{
-    Sidebar, SidebarFooter, SidebarGroup, SidebarHeader, SidebarMenu, SidebarMenuItem,
-};
-use gpui_component::{ActiveTheme, IconName, Theme, TitleBar, button::Button, h_flex, v_flex};
 
 /// MainView (Sidebar + TitleBar + Content)
 pub struct MainView {

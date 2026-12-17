@@ -1,5 +1,8 @@
-use gpui::{App, AppContext, WindowOptions};
-use gpui_component::{Root, Theme, ThemeRegistry};
+use gpui_kit::{
+    App, AppContext, TaskExt, WindowOptions, application,
+    assets::Assets,
+    component::{Root, Theme, ThemeRegistry},
+};
 use std::path::PathBuf;
 
 // ToDo: Discuss Modules!
@@ -13,28 +16,27 @@ use crate::main_content::MainContent;
 use crate::main_view::MainView;
 
 fn main() {
-    gpui_platform::application()
-        .with_assets(gpui_component_assets::Assets)
-        .run(|app| {
-            gpui_component::init(app);
+    application().with_assets(Assets).run(|app| {
+        gpui_kit::init(app);
 
-            load_and_watch_themes(app);
+        load_and_watch_themes(app);
 
-            // Standard GPUI practice
-            app.spawn(async move |cx| {
-                cx.open_window(WindowOptions::default(), |window, cx| {
-                    let character_store = cx.new(|_| CharacterStore::new());
-                    let main_content = cx.new(|cx| MainContent::new(character_store.clone(), cx));
-                    let main_view =
-                        cx.new(|cx| MainView::new(character_store, main_content, window, cx));
+        // Standard GPUI practice
+        app.spawn(async move |cx| {
+            let task = cx.open_window(WindowOptions::default(), |window, cx| {
+                let character_store = cx.new(|_| CharacterStore::new());
+                let main_content = cx.new(|cx| MainContent::new(character_store.clone(), cx));
+                let main_view =
+                    cx.new(|cx| MainView::new(character_store, main_content, window, cx));
 
-                    // This first level on the window, should be a Root.
-                    cx.new(|cx| Root::new(main_view, window, cx))
-                })
-                .expect("Failed to open window");
-            })
-            .detach();
-        });
+                // This first level on the window, should be a Root.
+                cx.new(|cx| Root::new(main_view, window, cx))
+            });
+            // detach_and_log_err needs &App; AsyncApp hands it out via update().
+            cx.update(|app| task.detach_and_log_err(app));
+        })
+        .detach();
+    });
 }
 
 fn load_and_watch_themes(cx: &mut App) {

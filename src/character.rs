@@ -1,6 +1,4 @@
-use gpui::{Context, SharedString};
-
-use crate::character::Class::Barbarian;
+use gpui_kit::{Context, SharedString};
 
 #[derive(Clone, PartialEq, Eq, Default)]
 pub enum AdvancementType {
