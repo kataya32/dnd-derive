@@ -57,8 +57,29 @@ impl CharacterStore {
                     charisma: Stat::new(14),
                     inspiration: false,
                     background: Background::Custom,
-
-                    ..Default::default()
+                    skills: Skills {
+                        animal_handling: Skill {
+                            stat: StatType::Wisdom,
+                            proficient: true,
+                            expertise: false,
+                        },
+                        perception: Skill {
+                            stat: StatType::Wisdom,
+                            proficient: true,
+                            expertise: false,
+                        },
+                        survival: Skill {
+                            stat: StatType::Wisdom,
+                            proficient: true,
+                            expertise: false,
+                        },
+                        stealth: Skill {
+                            stat: StatType::Dexterity,
+                            proficient: true,
+                            expertise: false,
+                        },
+                        ..Skills::default()
+                    },
                 },
                 CharacterSheet {
                     id: CharacterId(1),
@@ -75,8 +96,29 @@ impl CharacterStore {
                     charisma: Stat::new(14),
                     inspiration: false,
                     background: Background::Acolyte,
-
-                    ..Default::default()
+                    skills: Skills {
+                        arcana: Skill {
+                            stat: StatType::Intelligence,
+                            proficient: true,
+                            expertise: true,
+                        },
+                        history: Skill {
+                            stat: StatType::Intelligence,
+                            proficient: true,
+                            expertise: false,
+                        },
+                        insight: Skill {
+                            stat: StatType::Wisdom,
+                            proficient: true,
+                            expertise: false,
+                        },
+                        religion: Skill {
+                            stat: StatType::Intelligence,
+                            proficient: true,
+                            expertise: false,
+                        },
+                        ..Skills::default()
+                    },
                 },
             ],
         }
@@ -117,11 +159,83 @@ pub enum Background {
     Custom,
 }
 
-#[derive(Clone)]
-struct Skill {
-    stat: StatType,
-    proficient: bool,
-    expertise: bool,
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Skills {
+    pub acrobatics: Skill,
+    pub animal_handling: Skill,
+    pub arcana: Skill,
+    pub athletics: Skill,
+    pub deception: Skill,
+    pub history: Skill,
+    pub insight: Skill,
+    pub intimidation: Skill,
+    pub investigation: Skill,
+    pub medicine: Skill,
+    pub nature: Skill,
+    pub perception: Skill,
+    pub performance: Skill,
+    pub persuasion: Skill,
+    pub religion: Skill,
+    pub sleight_of_hand: Skill,
+    pub stealth: Skill,
+    pub survival: Skill,
+}
+
+impl Skills {
+    pub fn entries(&self) -> [(&'static str, &Skill); 18] {
+        [
+            ("Acrobatics", &self.acrobatics),
+            ("Animal Handling", &self.animal_handling),
+            ("Arcana", &self.arcana),
+            ("Athletics", &self.athletics),
+            ("Deception", &self.deception),
+            ("History", &self.history),
+            ("Insight", &self.insight),
+            ("Intimidation", &self.intimidation),
+            ("Investigation", &self.investigation),
+            ("Medicine", &self.medicine),
+            ("Nature", &self.nature),
+            ("Perception", &self.perception),
+            ("Performance", &self.performance),
+            ("Persuasion", &self.persuasion),
+            ("Religion", &self.religion),
+            ("Sleight of Hand", &self.sleight_of_hand),
+            ("Stealth", &self.stealth),
+            ("Survival", &self.survival),
+        ]
+    }
+}
+
+impl Default for Skills {
+    fn default() -> Self {
+        Self {
+            acrobatics: Skill::new(StatType::Dexterity),
+            animal_handling: Skill::new(StatType::Wisdom),
+            arcana: Skill::new(StatType::Intelligence),
+            athletics: Skill::new(StatType::Strength),
+            deception: Skill::new(StatType::Charisma),
+            history: Skill::new(StatType::Intelligence),
+            insight: Skill::new(StatType::Wisdom),
+            intimidation: Skill::new(StatType::Charisma),
+            investigation: Skill::new(StatType::Intelligence),
+            medicine: Skill::new(StatType::Wisdom),
+            nature: Skill::new(StatType::Intelligence),
+            perception: Skill::new(StatType::Wisdom),
+            performance: Skill::new(StatType::Charisma),
+            persuasion: Skill::new(StatType::Charisma),
+            religion: Skill::new(StatType::Intelligence),
+            sleight_of_hand: Skill::new(StatType::Dexterity),
+            stealth: Skill::new(StatType::Dexterity),
+            survival: Skill::new(StatType::Wisdom),
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Skill {
+    pub stat: StatType,
+    pub proficient: bool,
+    pub expertise: bool,
 }
 
 impl Skill {
@@ -142,6 +256,19 @@ pub enum StatType {
     Intelligence,
     Wisdom,
     Charisma,
+}
+
+impl StatType {
+    pub fn abbr(&self) -> &'static str {
+        match self {
+            StatType::Strength => "Str",
+            StatType::Dexterity => "Dex",
+            StatType::Constitution => "Con",
+            StatType::Intelligence => "Int",
+            StatType::Wisdom => "Wis",
+            StatType::Charisma => "Cha",
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -204,24 +331,7 @@ pub struct CharacterSheet {
     pub inspiration: bool,
     pub background: Background,
     // Skills
-    pub acrobatics: Skill,
-    pub animal_handling: Skill,
-    pub arcana: Skill,
-    pub athletics: Skill,
-    pub deception: Skill,
-    pub history: Skill,
-    pub insight: Skill,
-    pub intimidation: Skill,
-    pub investigation: Skill,
-    pub medicine: Skill,
-    pub nature: Skill,
-    pub perception: Skill,
-    pub performance: Skill,
-    pub persuasion: Skill,
-    pub religion: Skill,
-    pub sleight_of_hand: Skill,
-    pub stealth: Skill,
-    pub survival: Skill,
+    pub skills: Skills,
     // ---
     // add race, portrait, etc. later
 }
@@ -243,29 +353,35 @@ impl Default for CharacterSheet {
             charisma: Stat::new(10),
             inspiration: false,
             background: Background::Acolyte,
-            acrobatics: Skill::new(StatType::Dexterity),
-            animal_handling: Skill::new(StatType::Wisdom),
-            arcana: Skill::new(StatType::Intelligence),
-            athletics: Skill::new(StatType::Strength),
-            deception: Skill::new(StatType::Charisma),
-            history: Skill::new(StatType::Intelligence),
-            insight: Skill::new(StatType::Wisdom),
-            intimidation: Skill::new(StatType::Charisma),
-            investigation: Skill::new(StatType::Intelligence),
-            medicine: Skill::new(StatType::Wisdom),
-            nature: Skill::new(StatType::Intelligence),
-            perception: Skill::new(StatType::Wisdom),
-            performance: Skill::new(StatType::Charisma),
-            persuasion: Skill::new(StatType::Charisma),
-            religion: Skill::new(StatType::Intelligence),
-            sleight_of_hand: Skill::new(StatType::Dexterity),
-            stealth: Skill::new(StatType::Dexterity),
-            survival: Skill::new(StatType::Wisdom),
+            skills: Skills::default(),
         }
     }
 }
 
 impl CharacterSheet {
+    pub fn stat(&self, stat_type: StatType) -> &Stat {
+        match stat_type {
+            StatType::Strength => &self.strength,
+            StatType::Dexterity => &self.dexterity,
+            StatType::Constitution => &self.constitution,
+            StatType::Intelligence => &self.intelligence,
+            StatType::Wisdom => &self.wisdom,
+            StatType::Charisma => &self.charisma,
+        }
+    }
+
+    pub fn skill_modifier(&self, skill: &Skill) -> i8 {
+        let base_mod = self.stat(skill.stat).modifier;
+        let pb = self.proficiency_bonus() as i8;
+        if skill.expertise {
+            base_mod + (pb * 2)
+        } else if skill.proficient {
+            base_mod + pb
+        } else {
+            base_mod
+        }
+    }
+
     pub fn proficiency_bonus(&self) -> u8 {
         match self.level {
             1 | 2 | 3 | 4 => 2,

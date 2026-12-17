@@ -5,13 +5,12 @@ use gpui::{
     Render, SharedString, StatefulInteractiveElement, Styled, Subscription, Window, div, px,
 };
 use gpui_component::avatar::Avatar;
-use gpui_component::group_box::{GroupBox, GroupBoxVariant, GroupBoxVariants as _};
+use gpui_component::group_box::{GroupBox, GroupBoxVariants as _};
 use gpui_component::{
-    ActiveTheme, StyledExt,
+    ActiveTheme, Icon, IconName, Sizable, StyledExt,
     button::{Button, ButtonVariants},
     h_flex, v_flex,
 };
-use gpui_component::{IconName, group_box};
 
 pub enum MainContentEvent {
     ToggleSidebar,
@@ -141,7 +140,7 @@ impl MainContent {
                                 .child("Dexterity")
                                 .child("Constitution")
                                 .child("Wisdom")
-                                .child("Intelegince")
+                                .child("Intelligence")
                                 .child("Charisma")
                             )
                             .child(section_header("Senses"))
@@ -152,7 +151,54 @@ impl MainContent {
                     // Start2
                     .child(
                         v_flex()
-                            .child(section_header("Skills"))
+                            .child({
+                                let mut group = GroupBox::new().outline().title("Skills");
+                                if let Some(character) = character {
+                                    for (name, skill) in character.skills.entries() {
+                                        let modifier = character.skill_modifier(skill);
+                                        let prof_icon = if skill.expertise {
+                                            Icon::new(IconName::StarFill)
+                                                .text_color(cx.theme().primary)
+                                                .xsmall()
+                                        } else if skill.proficient {
+                                            Icon::new(IconName::CircleCheck)
+                                                .text_color(cx.theme().primary)
+                                                .xsmall()
+                                        } else {
+                                            Icon::new(IconName::Dash)
+                                                .text_color(cx.theme().muted_foreground)
+                                                .xsmall()
+                                        };
+                                        group = group.child(
+                                            h_flex()
+                                                .w_full()
+                                                .justify_between()
+                                                .items_center()
+                                                .text_sm()
+                                                .gap_2()
+                                                .child(
+                                                    h_flex()
+                                                        .gap_2()
+                                                        .items_center()
+                                                        .child(prof_icon)
+                                                        .child(div().child(name))
+                                                        .child(
+                                                            div()
+                                                                .text_xs()
+                                                                .text_color(cx.theme().muted_foreground)
+                                                                .child(format!("({})", skill.stat.abbr())),
+                                                        ),
+                                                )
+                                                .child(
+                                                    div()
+                                                        .font_semibold()
+                                                        .child(format!("{:+}", modifier)),
+                                                ),
+                                        );
+                                    }
+                                }
+                                group
+                            })
                     )
                     // End2
                     // Start3
